@@ -71,7 +71,7 @@ window.CONFIG = {
   preview: {
     titulo: "Nicole • XV | Convite Especial",      // opcional: ex. "Alice • XV | Convite Especial"
     descricao: "Você está convidado para uma noite especial!",   // opcional: ex. "Você está convidado para uma noite especial!"
-    imagem: "assets/preview-whatsapp.jpg",      // opcional: ex. "assets/preview-whatsapp.jpeg"
+    imagem: "https://premium-invites.github.io/convite-interativo-nicole/assets/preview-whatsapp.jpg",      // opcional: ex. "assets/preview-whatsapp.jpeg"
     urlBase: ""      // opcional: para domínio próprio (ex. https://convites.exemplo.com/)
   },
 
