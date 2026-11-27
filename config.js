@@ -16,20 +16,20 @@
    =========================================================================== */
 window.CONFIG = {
   // 1. IDENTIDADE DO EVENTO
-  nome: "Nome da Cliente",
+  nome: "Nicole",
   idade: "XV",
   dataEvento: "2027-07-03T19:30:00-03:00", // ISO com fuso do local do evento
   local: "Nome do espaço",
 
   // 2. CONTATOS E LINKS (substituir os exemplos, não reutilizar dados de clientes)
   whatsapp: {
-    numero: "", // DDI + DDD + número, APENAS DÍGITOS, ex.: 5588999999999
-    mensagem: "Olá! Gostaria de confirmar minha presença."
+    numero: "+557399079342", // DDI + DDD + número, APENAS DÍGITOS, ex.: 5588999999999
+    mensagem: "Olá! Gostaria de confirmar minha presença no aniversário da Nicole."
   },
-  mapa: "", // URL completa do Google Maps
+  mapa: "https://maps.google.com/maps?q=-17.567426681518555%2C-39.7431640625&z=17&hl=pt-BR", // URL completa do Google Maps
   contatoStudio: {
-    numero: "", // WhatsApp do estúdio para o pop-up Info
-    mensagem: "Olá! Quero conhecer os convites da Premium Invites."
+    numero: "+5588988692212", // WhatsApp do estúdio para o pop-up Info
+    mensagem: "Olá! Vim pelo convite da Nicole e gostaria de conhecer os convites da Premium Invites."
   },
   album: {
     ativo: false, // true APENAS quando o álbum tiver sido contratado
@@ -40,8 +40,8 @@ window.CONFIG = {
   // INFO é SEMPRE ATIVO por padrão e não precisa estar aqui.
   funcionalidades: {
     carta: true,
-    video: false,       // requer assets/video.mp4
-    musica: false,      // requer assets/musica.mp3
+    video: true,       // requer assets/video.mp4
+    musica: true,      // requer assets/musica.mp3
     confirmar: true,
     localizacao: true,
     manual: true,
@@ -61,7 +61,7 @@ window.CONFIG = {
     info: "assets/info.webp",
     musica: "assets/musica.mp3",
     video: "assets/video.mp4",
-    previewWhatsApp: "assets/preview-whatsapp.jpeg" // arquivo para compartilhar como imagem
+    previewWhatsApp: "assets/preview-whatsapp.jpg" // arquivo para compartilhar como imagem
   },
 
   // 4B. PREVIA DO WHATSAPP: o GitHub Actions preenche o HTML automaticamente.
@@ -69,9 +69,9 @@ window.CONFIG = {
   // imagem: deixe vazio para usar artes.previewWhatsApp.
   // urlBase: deixe vazio para calcular pelo nome do repositório no GitHub.
   preview: {
-    titulo: "",      // opcional: ex. "Alice • XV | Convite Especial"
-    descricao: "",   // opcional: ex. "Você está convidado para uma noite especial!"
-    imagem: "",      // opcional: ex. "assets/preview-whatsapp.jpeg"
+    titulo: "Nicole • XV | Convite Especial",      // opcional: ex. "Alice • XV | Convite Especial"
+    descricao: "Você está convidado para uma noite especial!",   // opcional: ex. "Você está convidado para uma noite especial!"
+    imagem: "assets/preview-whatsapp.jpg",      // opcional: ex. "assets/preview-whatsapp.jpeg"
     urlBase: ""      // opcional: para domínio próprio (ex. https://convites.exemplo.com/)
   },
 
