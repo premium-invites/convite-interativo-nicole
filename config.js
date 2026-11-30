@@ -59,7 +59,7 @@ window.CONFIG = {
     dresscode: "assets/dresscode.webp",
     presentes: "assets/presentes.webp",
     info: "assets/info.webp",
-    musica: "assets/musica.mp3",
+    musica: "assets/musica.m4a",
     video: "assets/video.mp4",
     previewWhatsApp: "assets/preview-whatsapp.jpg" // arquivo para compartilhar como imagem
   },
