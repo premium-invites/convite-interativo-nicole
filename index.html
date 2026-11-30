@@ -44,6 +44,9 @@
     .area.transparent .lbl,.area.transparent .sym,.area.transparent .utility-label{display:none}
     .area.info-button .lbl{display:none}
     #musicControl{position:absolute;top:13px;right:13px;z-index:10;background:#0006;border:1px solid #fff5;border-radius:50%;width:38px;height:38px;display:none;place-items:center;backdrop-filter:blur(14px);font-size:19px}
+    /* Áudio no celular: botão por toque quando o navegador bloquear a reprodução. */
+    #musicPrompt{position:absolute;top:57px;right:12px;z-index:11;display:none;align-items:center;gap:6px;max-width:calc(100% - 24px);padding:11px 15px;border:1px solid #fffc;border-radius:100px;background:#14233eea;color:#fff;box-shadow:0 4px 19px #0008;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);font-size:13px;font-weight:650}
+    #musicPrompt.show{display:flex}
     #videoScreen{background:#000}#openingVideo{width:100%;height:100%;object-fit:contain}#skipVideo{position:absolute;right:16px;bottom:24px;background:#0008;border:1px solid #fff8;border-radius:100px;padding:10px 16px}
     #openCover{position:absolute;inset:0;border:0;background:none;width:100%;height:100%;display:flex;justify-content:center;align-items:flex-end;padding-bottom:11%;text-shadow:0 2px 7px #0009}
     #coverPrompt{background:#14172d90;padding:9px 22px;border:1px solid #fff9;border-radius:100px;font-size:13px;backdrop-filter:blur(9px)}
@@ -89,7 +92,8 @@
     <section id="manual" class="screen"><img class="art" alt="Manual do convidado"><div id="manualAreas"></div></section>
     <section id="dresscode" class="screen"><img class="art" alt="Dress code"><div id="dressAreas"></div></section>
     <section id="presentes" class="screen"><img class="art" alt="Sugestões de presentes"><div id="giftAreas"></div></section>
-    <button id="musicControl" type="button" aria-label="Ativar ou pausar música">♫</button>
+    <button id="musicControl" type="button" aria-label="Ativar ou pausar música">♪</button>
+    <button id="musicPrompt" type="button" aria-label="Ativar música do convite">🎵 Toque para ouvir a música</button>
     <div id="infoScrim" role="dialog" aria-modal="true" aria-label="Informações do convite"><div id="infoCard"><img class="art" alt="Informações e contato"><button id="infoDismiss" class="area" type="button" aria-label="Fechar informações"><span class="sym">×</span></button><div id="infoAreas"></div></div></div>
   </main></div>
   <section id="editorUI" aria-label="Editor de áreas clicáveis">
@@ -164,10 +168,58 @@
     function show(id){if(edit&&current!==id)closeInfo();for(const s of document.querySelectorAll('.screen'))s.classList.toggle('active',s.id===id);current=id;videoPlaying=id==='videoScreen';if(!videoPlaying)video.pause()}
     function openInfo(){q('#infoScrim').classList.add('open');q('#infoDismiss').focus()}
     function closeInfo(){q('#infoScrim').classList.remove('open')}
-    async function startMusic(){if(!F.musica||!music.src)return;try{await music.play();audioEnabled=true;q('#musicControl').textContent='♫'}catch{q('#musicControl').textContent='♪'}}
-    function enter(){startMusic();if(F.video&&video.src){show('videoScreen');video.currentTime=0;video.play().catch(()=>{show('principal')})}else show('principal')}
-    q('#openCover').onclick=enter;q('#skipVideo').onclick=()=>show('principal');video.addEventListener('ended',()=>show('principal'));video.addEventListener('error',()=>{if(current==='videoScreen')show('principal')});
-    q('#musicControl').onclick=()=>{if(music.paused){startMusic()}else{music.pause();audioEnabled=false;q('#musicControl').textContent='♪'}};
+    // Não disputar a sessão de áudio do iPhone com o vídeo de abertura.
+    // Primeiro termina o vídeo (mudo); depois tenta a música. Se o navegador
+    // recusar a reprodução automática, mostra um botão que exige toque real.
+    const musicPrompt=q('#musicPrompt'),musicButton=q('#musicControl');
+    function syncMusicUI(){
+      audioEnabled=!music.paused&&!music.ended;
+      musicButton.textContent=audioEnabled?'♫':'♪';
+      musicButton.setAttribute('aria-label',audioEnabled?'Pausar música':'Ativar música');
+      if(audioEnabled)musicPrompt.classList.remove('show');
+    }
+    function askForMusic(){
+      if(F.musica&&music.src&&current==='principal'&&!edit)musicPrompt.classList.add('show');
+    }
+    async function startMusic(){
+      if(!F.musica||!music.src)return false;
+      try{
+        await music.play();
+        syncMusicUI();
+        if(music.paused){askForMusic();return false}
+        return true;
+      }catch(err){
+        console.warn('Reprodução de música bloqueada no navegador:',err);
+        syncMusicUI();askForMusic();
+        return false;
+      }
+    }
+    function finishOpening(){
+      show('principal');
+      if(F.musica&&music.src&&!edit)startMusic();
+    }
+    function enter(){
+      if(F.video&&video.src){
+        show('videoScreen');
+        video.currentTime=0;
+        video.play().catch(finishOpening);
+      }else{
+        show('principal');
+        if(!edit)startMusic(); // Chamada diretamente no toque da carta.
+      }
+    }
+    q('#openCover').onclick=enter;
+    q('#skipVideo').onclick=finishOpening;
+    video.addEventListener('ended',finishOpening);
+    video.addEventListener('error',()=>{if(current==='videoScreen')finishOpening()});
+    q('#musicPrompt').onclick=()=>startMusic();
+    q('#musicControl').onclick=()=>{
+      if(music.paused){startMusic()}
+      else{music.pause();audioEnabled=false;musicPrompt.classList.remove('show');syncMusicUI()}
+    };
+    music.addEventListener('play',syncMusicUI);
+    music.addEventListener('pause',syncMusicUI);
+    music.addEventListener('ended',syncMusicUI);
     q('#infoDismiss').onclick=()=>{if(!edit)closeInfo()};q('#infoScrim').addEventListener('click',e=>{if(e.target===q('#infoScrim'))closeInfo()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeInfo()});
     function registerArea(el,key){
       el.dataset.key=key;el.dataset.editor=areaNames[key]||key;
