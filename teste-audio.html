@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Diagnóstico de áudio • Nicole</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+body{background:#101827;color:#fff;max-width:640px;margin:0 auto;padding:22px;line-height:1.5}
+h1{font-size:1.5rem}.card{background:#1d2b42;border:1px solid #53647f;border-radius:18px;padding:18px;margin:18px 0}
+button,a.btn{background:#d7eafa;color:#0d2341;font-size:16px;border:0;border-radius:12px;padding:13px 17px;display:block;margin:13px 0;min-height:48px;font-weight:650;text-align:center;text-decoration:none}
+audio{width:100%}
+pre{white-space:pre-wrap;word-break:break-word;background:#091121;padding:14px;border-radius:10px;font-size:12px;line-height:1.5}
+small{color:#ccd5e2}a{color:#a9d7ff}
+</style></head><body>
+<h1>Teste da música da Nicole</h1>
+<p>Esta página toca <strong>o mesmo MP3 do convite</strong>, sem vídeo, animação ou programação dos botões. Ela serve para identificar a causa do problema no iPhone.</p>
+<div class="card">
+<strong>Etapa 1 — Player nativo do celular</strong>
+<p>Toque no botão ▶ abaixo. A música sai?</p>
+<audio id="a" src="assets/musica.mp3" preload="metadata" controls></audio>
+<small>Se não sair som, aumente o volume de mídia, teste sem Bluetooth e veja o erro abaixo.</small>
+</div>
+<div class="card">
+<strong>Etapa 2 — Botão JavaScript</strong>
+<button id="play" type="button">▶ Iniciar música por toque</button>
+<button id="pause" type="button">⏸ Pausar</button>
+<a class="btn" href="assets/musica.mp3" target="_blank" rel="noopener">Abrir arquivo MP3 diretamente</a>
+</div>
+<div class="card">
+<strong>Diagnóstico (para copiar e enviar)</strong>
+<pre id="status">Carregando informações...</pre>
+<button id="copy" type="button">Copiar diagnóstico</button>
+</div>
+<script>
+(()=>{
+const a=document.getElementById('a'),status=document.getElementById('status'),lines=[];
+function report(note){
+ if(note)lines.push(new Date().toLocaleTimeString('pt-BR')+': '+note);
+ const err=a.error?('código '+a.error.code+' / '+(a.error.message||'')):'nenhum';
+ const details=['Navegador: '+navigator.userAgent,'URL: '+a.currentSrc,'Suporte MP3: '+a.canPlayType('audio/mpeg'),'Suporte AAC: '+a.canPlayType('audio/mp4'),'Estado: '+a.readyState,'Rede: '+a.networkState,'Pausado: '+a.paused,'Tempo: '+a.currentTime.toFixed(1),'Duração: '+a.duration,'Erro: '+err,'Eventos:'];
+ status.textContent=details.join('\n')+'\n'+lines.slice(-15).join('\n');
+}
+for(const ev of ['loadstart','loadedmetadata','canplay','playing','play','pause','waiting','stalled','suspend','error','ended','emptied','abort'])a.addEventListener(ev,()=>report(ev));
+document.getElementById('play').onclick=()=>{
+ let r;try{r=a.play()}catch(e){report('play() erro: '+e.message);return}
+ if(r&&r.then)r.then(()=>report('play() liberado')).catch(e=>report('play() negado: '+e.name+': '+e.message));
+};
+document.getElementById('pause').onclick=()=>{a.pause();report('pausado pelo usuário')};
+document.getElementById('copy').onclick=()=>{
+ const s=status.textContent;
+ if(navigator.clipboard?.writeText){navigator.clipboard.writeText(s).then(()=>report('Diagnóstico copiado')).catch(()=>fallbackCopy(s))}
+ else fallbackCopy(s)
+};
+function fallbackCopy(s){const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();document.execCommand('copy');t.remove();report('Diagnóstico copiado')}
+report('página carregada');
+})();
+</script></body></html>
