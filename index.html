@@ -87,7 +87,7 @@
 <body>
   <div id="app"><main id="stage" aria-label="Convite interativo">
     <section id="carta" class="screen"><img class="art" alt="Carta de abertura"><button id="openCover" aria-label="Abrir o convite"><span id="coverPrompt">Toque para abrir</span></button></section>
-    <section id="videoScreen" class="screen"><video id="openingVideo" playsinline preload="metadata"></video><button id="skipVideo" type="button">Pular vídeo</button></section>
+    <section id="videoScreen" class="screen"><video id="openingVideo" playsinline webkit-playsinline muted preload="auto"></video><button id="skipVideo" type="button">Pular vídeo</button></section>
     <section id="principal" class="screen"><img class="art" alt="Página principal do convite"><div id="mainAreas"></div></section>
     <section id="manual" class="screen"><img class="art" alt="Manual do convidado"><div id="manualAreas"></div></section>
     <section id="dresscode" class="screen"><img class="art" alt="Dress code"><div id="dressAreas"></div></section>
@@ -139,7 +139,7 @@
         el.classList.remove('transparent','glass','utility');el.classList.add(appearanceClass(key));
       }
     }
-    const flags={...F,info:true};const music=new Audio();music.loop=true;music.preload='none';music.volume=Math.max(0,Math.min(1,Number(C.midia?.volume??.5)));
+    const flags={...F,info:true};const music=new Audio();music.loop=true;music.preload='auto';music.volume=Math.max(0,Math.min(1,Number(C.midia?.volume??.5)));
     const edit=new URLSearchParams(location.search).get('editor')==='1';
     let current='carta',audioEnabled=false,videoPlaying=false,drag=null;
     const icons={confirm:'✓',map:'⌖',manual:'☰',dress:'✧',gift:'♢',album:'▤',info:'i',pix:'⧉'};
@@ -154,7 +154,7 @@
     q('#infoCard .art').src=C.artes?.info||'';
     q('#coverPrompt').textContent=T.abrir||'Toque para abrir';q('#skipVideo').textContent=T.pularVideo||'Pular vídeo';
     if(F.musica&&C.artes?.musica){music.src=C.artes.musica;q('#musicControl').style.display='grid'}
-    const video=q('#openingVideo');if(F.video&&C.artes?.video){video.src=C.artes.video;video.muted=C.midia?.videoMudo!==false;q('#skipVideo').hidden=C.midia?.mostrarPularVideo===false}
+    const video=q('#openingVideo');if(F.video&&C.artes?.video){video.src=C.artes.video;video.muted=true;video.defaultMuted=true;video.setAttribute('muted','');video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');q('#skipVideo').hidden=C.midia?.mostrarPularVideo===false}
     const defaultPos={confirm:{left:8,top:62,width:24,height:13.5},map:{left:38,top:62,width:24,height:13.5},gift:{left:68,top:62,width:24,height:13.5},dress:{left:23,top:77,width:24,height:13.5},manual:{left:53,top:77,width:24,height:13.5},info:{left:44,top:91,width:12,height:6.75},album:{left:38,top:80,width:24,height:13.5},pix:{left:23,top:80,width:54,height:7},voltarManual:{left:22,top:88,width:56,height:7},voltarDress:{left:22,top:88,width:56,height:7},voltarPresentes:{left:22,top:88,width:56,height:7},contatoInfo:{left:17,top:78,width:66,height:10},fecharInfo:{left:84,top:3,width:12,height:9},contador:{left:20,top:46,width:60,height:9}};
     const places=JSON.parse(JSON.stringify({...defaultPos,...H}));
     const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
@@ -168,57 +168,98 @@
     function show(id){if(edit&&current!==id)closeInfo();for(const s of document.querySelectorAll('.screen'))s.classList.toggle('active',s.id===id);current=id;videoPlaying=id==='videoScreen';if(!videoPlaying)video.pause()}
     function openInfo(){q('#infoScrim').classList.add('open');q('#infoDismiss').focus()}
     function closeInfo(){q('#infoScrim').classList.remove('open')}
-    // Não disputar a sessão de áudio do iPhone com o vídeo de abertura.
-    // Primeiro termina o vídeo (mudo); depois tenta a música. Se o navegador
-    // recusar a reprodução automática, mostra um botão que exige toque real.
+    // iOS/Safari: tocar na carta é a ação que libera áudio.
+    // A música precisa iniciar DURANTE esse toque, nunca só depois do vídeo.
+    // O vídeo permanece mudo para que a trilha musical seja única e contínua.
     const musicPrompt=q('#musicPrompt'),musicButton=q('#musicControl');
+    let entering=false,started=false,manualMusicPause=false;
     function syncMusicUI(){
       audioEnabled=!music.paused&&!music.ended;
       musicButton.textContent=audioEnabled?'♫':'♪';
       musicButton.setAttribute('aria-label',audioEnabled?'Pausar música':'Ativar música');
       if(audioEnabled)musicPrompt.classList.remove('show');
     }
-    function askForMusic(){
-      if(F.musica&&music.src&&current==='principal'&&!edit)musicPrompt.classList.add('show');
+    function askForMusic(msg='🎵 Toque para ouvir a música'){
+      if(!F.musica||!music.src||edit)return;
+      musicPrompt.textContent=msg;
+      musicPrompt.classList.add('show');
     }
-    async function startMusic(){
-      if(!F.musica||!music.src)return false;
-      try{
-        await music.play();
+    function startMusic(){
+      // Chamado diretamente dentro do evento click, sem await antes de play().
+      if(!F.musica||!music.src)return Promise.resolve(false);
+      manualMusicPause=false;
+      let playback;
+      try{playback=music.play()}catch(err){
+        console.warn('Falha ao iniciar áudio:',err);
+        syncMusicUI();askForMusic();return Promise.resolve(false);
+      }
+      return Promise.resolve(playback).then(()=>{
         syncMusicUI();
         if(music.paused){askForMusic();return false}
         return true;
-      }catch(err){
-        console.warn('Reprodução de música bloqueada no navegador:',err);
-        syncMusicUI();askForMusic();
-        return false;
-      }
+      }).catch(err=>{
+        console.warn('Áudio bloqueado pelo navegador:',err);
+        syncMusicUI();askForMusic();return false;
+      });
     }
-    function finishOpening(){
-      show('principal');
-      if(F.musica&&music.src&&!edit)startMusic();
-    }
-    function enter(){
+    function beginOpeningVideo(){
       if(F.video&&video.src){
         show('videoScreen');
         video.currentTime=0;
-        video.play().catch(finishOpening);
-      }else{
-        show('principal');
-        if(!edit)startMusic(); // Chamada diretamente no toque da carta.
+        // Com vídeo explicitamente mudo, Safari permite reprodução inline.
+        const playback=video.play();
+        if(playback&&typeof playback.catch==='function')playback.catch(err=>{
+          console.warn('Vídeo bloqueado:',err);
+          finishOpening();
+        });
+      }else finishOpening();
+    }
+    function finishOpening(){
+      entering=false;
+      if(current!=='principal')show('principal');
+      if(F.musica&&music.src&&!audioEnabled&&!manualMusicPause)askForMusic();
+    }
+    function enter(){
+      if(entering||started)return;
+      if(!F.musica||!music.src){
+        started=true;beginOpeningVideo();return;
       }
+      entering=true;
+      // A chamada de play() acontece no PRIMEIRO toque da carta.
+      startMusic().then(ok=>{
+        if(!ok){entering=false;askForMusic('🎵 Toque para abrir com música');return}
+        started=true;
+        beginOpeningVideo();
+      });
     }
     q('#openCover').onclick=enter;
     q('#skipVideo').onclick=finishOpening;
     video.addEventListener('ended',finishOpening);
     video.addEventListener('error',()=>{if(current==='videoScreen')finishOpening()});
-    q('#musicPrompt').onclick=()=>startMusic();
+    q('#musicPrompt').onclick=()=>{
+      // Um toque neste botão também libera o áudio caso Safari tenha bloqueado.
+      if(current==='carta'&&!started){enter();return}
+      startMusic().then(ok=>{
+        if(ok&&current==='videoScreen'&&video.paused){
+          const p=video.play();
+          if(p&&p.catch)p.catch(()=>finishOpening());
+        }
+      });
+    };
     q('#musicControl').onclick=()=>{
       if(music.paused){startMusic()}
-      else{music.pause();audioEnabled=false;musicPrompt.classList.remove('show');syncMusicUI()}
+      else{
+        manualMusicPause=true;music.pause();musicPrompt.classList.remove('show');syncMusicUI();
+      }
     };
     music.addEventListener('play',syncMusicUI);
-    music.addEventListener('pause',syncMusicUI);
+    music.addEventListener('pause',()=>{
+      syncMusicUI();
+      if(started&&current==='videoScreen'&&!manualMusicPause){
+        video.pause();
+        askForMusic('🎵 Toque para continuar com música');
+      }
+    });
     music.addEventListener('ended',syncMusicUI);
     q('#infoDismiss').onclick=()=>{if(!edit)closeInfo()};q('#infoScrim').addEventListener('click',e=>{if(e.target===q('#infoScrim'))closeInfo()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeInfo()});
     function registerArea(el,key){
