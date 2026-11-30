@@ -26,7 +26,7 @@ window.CONFIG = {
     numero: "+557399079342", // DDI + DDD + número, APENAS DÍGITOS, ex.: 5588999999999
     mensagem: "Olá! Gostaria de confirmar minha presença no aniversário da Nicole."
   },
-  mapa: "https://maps.google.com/maps?q=-17.567426681518555%2C-39.7431640625&z=17&hl=pt-BR", // URL completa do Google Maps
+  mapa: "https://www.google.com/maps/place/Espa%C3%A7o+Estilo/@-17.5672972,-39.7432245,21z/data=!4m12!1m5!3m4!2zMTfCsDM0JzAyLjciUyAzOcKwNDQnMzUuNCJX!8m2!3d-17.5674267!4d-39.7431641!3m5!1s0x735450048ac4ac5:0x5bf7e27c108ae731!8m2!3d-17.5674654!4d-39.7430527!16s%2Fg%2F11zgmnl1w9?hl=pt-BR&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D", // URL completa do Google Maps
   contatoStudio: {
     numero: "+5588988692212", // WhatsApp do estúdio para o pop-up Info
     mensagem: "Olá! Vim pelo convite da Nicole e gostaria de conhecer os convites da Premium Invites."
