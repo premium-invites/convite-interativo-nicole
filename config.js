@@ -122,38 +122,38 @@ window.CONFIG = {
   // Nenhuma destas posições precisa ser alterada para os botões Glass automáticos.
   hotspots: {
   "confirm": {
-    "left": 24.94,
+    "left": 15.99,
     "top": 47.23,
-    "width": 20.19,
-    "height": 11.68
+    "width": 18.86,
+    "height": 10.72
   },
   "map": {
-    "left": 55.51,
-    "top": 46.79,
+    "left": 39.52,
+    "top": 46.58,
     "width": 20.39,
     "height": 11.36
   },
   "gift": {
-    "left": 92.74,
-    "top": 91.76,
-    "width": 5,
-    "height": 4
+    "left": 64,
+    "top": 47.11,
+    "width": 18.7,
+    "height": 10.74
   },
   "dress": {
-    "left": 22.81,
-    "top": 61.8,
-    "width": 22.67,
-    "height": 11.57
+    "left": 25.28,
+    "top": 59.87,
+    "width": 19.62,
+    "height": 11.03
   },
   "manual": {
-    "left": 55.09,
-    "top": 62.55,
-    "width": 21.14,
+    "left": 53.57,
+    "top": 60.09,
+    "width": 19.62,
     "height": 11.79
   },
   "info": {
     "left": 43.81,
-    "top": 85.11,
+    "top": 72.05,
     "width": 12,
     "height": 6.75
   },
@@ -164,32 +164,32 @@ window.CONFIG = {
     "height": 13.5
   },
   "pix": {
-    "left": 23,
-    "top": 80,
-    "width": 54,
-    "height": 7
+    "left": 18.24,
+    "top": 81.92,
+    "width": 63.9,
+    "height": 5.4
   },
   "voltarManual": {
-    "left": 23.9,
+    "left": 21.62,
     "top": 83.07,
-    "width": 52.19,
-    "height": 7
+    "width": 57.9,
+    "height": 6.79
   },
   "voltarDress": {
-    "left": 23.71,
+    "left": 21.05,
     "top": 83.4,
-    "width": 51.62,
-    "height": 5.39
+    "width": 60.37,
+    "height": 6.67
   },
   "voltarPresentes": {
-    "left": 22,
-    "top": 88,
-    "width": 56,
-    "height": 7
+    "left": 21.43,
+    "top": 89.61,
+    "width": 57.9,
+    "height": 4
   },
   "contatoInfo": {
-    "left": 38.17,
-    "top": 68.42,
+    "left": 37.34,
+    "top": 73.63,
     "width": 54.89,
     "height": 8.96
   },
@@ -236,7 +236,6 @@ window.CONFIG = {
   "contatoInfo": "invisivel",
   "fecharInfo": "glass"
 },
-
   // 12. TEXTOS
   textos: {
     abrir: "Toque para abrir",
