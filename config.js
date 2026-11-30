@@ -46,7 +46,7 @@ window.CONFIG = {
     localizacao: true,
     manual: true,
     dresscode: true,
-    presentes: false,
+    presentes: true,
     contagem: false,
     pix: false
   },
