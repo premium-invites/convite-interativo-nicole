@@ -221,30 +221,23 @@
     }
     function enter(){
       if(entering||started)return;
-      if(!F.musica||!music.src){
-        started=true;beginOpeningVideo();return;
+      entering=true;started=true;
+      // Ambos os play() são acionados diretamente no MESMO clique do convidado.
+      // iOS não deve aguardar uma Promise de audio antes de tocar o vídeo.
+      if(F.musica&&music.src&&!edit){
+        startMusic().then(ok=>{
+          if(!ok)askForMusic('🎵 Toque para ativar a música');
+        });
       }
-      entering=true;
-      // A chamada de play() acontece no PRIMEIRO toque da carta.
-      startMusic().then(ok=>{
-        if(!ok){entering=false;askForMusic('🎵 Toque para abrir com música');return}
-        started=true;
-        beginOpeningVideo();
-      });
+      beginOpeningVideo();
     }
     q('#openCover').onclick=enter;
     q('#skipVideo').onclick=finishOpening;
     video.addEventListener('ended',finishOpening);
     video.addEventListener('error',()=>{if(current==='videoScreen')finishOpening()});
     q('#musicPrompt').onclick=()=>{
-      // Um toque neste botão também libera o áudio caso Safari tenha bloqueado.
-      if(current==='carta'&&!started){enter();return}
-      startMusic().then(ok=>{
-        if(ok&&current==='videoScreen'&&video.paused){
-          const p=video.play();
-          if(p&&p.catch)p.catch(()=>finishOpening());
-        }
-      });
+      // Nova tentativa explícita, sem pausar ou reiniciar o vídeo.
+      startMusic();
     };
     q('#musicControl').onclick=()=>{
       if(music.paused){startMusic()}
@@ -255,9 +248,9 @@
     music.addEventListener('play',syncMusicUI);
     music.addEventListener('pause',()=>{
       syncMusicUI();
-      if(started&&current==='videoScreen'&&!manualMusicPause){
-        video.pause();
-        askForMusic('🎵 Toque para continuar com música');
+      // Audio e vídeo são independentes: nunca travar o convite por pausa de áudio.
+      if(started&&!manualMusicPause&&F.musica&&music.src&&!edit){
+        askForMusic('🎵 Toque para ativar a música');
       }
     });
     music.addEventListener('ended',syncMusicUI);
